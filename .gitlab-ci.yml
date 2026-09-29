@@ -1,8 +1,50 @@
+stages:
+  - validate
+  - plan 
+  - apply
+  - test
+
 variables:
-  OPERATION:
-    description: "Select CI/CD-operation"
-    value: "terraform"
-    options:
-      - "terraform"
-      - "ansible"
-      - "k8s"
+    TF_ROOT: ${CI_PROJECT_DIR}/infra
+    OPERATION:
+      description: "Select CI/CD operation"
+      value: "terraform"
+      options:
+        - terraform
+
+before_script:
+  - cd ${TF_ROOT}
+  - echo ${AUTHORIZED_KEY} | base64 -d > ./authorized_key.json
+  - export TF_HTTP_USERNAME="gitlab-ci-token"
+  - export TF_HTTP_PASSWORD="${CI_TOKEN}"
+
+init:
+  stage: validate
+  image: hashicorp/terraform:1.6.6 
+  script:
+    - terraform init -backend=false
+  rules:
+    - if: $OPERATION == "terraform"
+      when: always 
+
+format:
+  stage: validate
+  image: hashicorp/terraform:1.6.6  
+  script:
+    - terraform fmt -check -recursive
+  rules:
+    - if: $OPERATION == "terraform"
+      when: always 
+
+validate:
+  stage: validate
+  image: hashicorp/terraform:1.6.6 
+  script: 
+    - terraform validate
+  rules:
+    - if: $OPERATION == "terraform"
+      when: always 
+      
+
+
+
