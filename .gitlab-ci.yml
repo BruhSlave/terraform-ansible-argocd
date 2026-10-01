@@ -6,6 +6,10 @@ stages:
 
 variables:
     TF_ROOT: ${CI_PROJECT_DIR}/infra
+    TF_HTTP_USERNAME: "terraform"
+    TF_HTTP_PASSWORD: ${CI_TOKEN}
+    TF_VAR_cloud_id: ${YC_CLOUD_ID}
+    TF_VAR_folder_id: ${YC_FOLDER_ID}
     OPERATION:
       description: "Select CI/CD operation"
       value: "terraform"
@@ -15,8 +19,6 @@ variables:
 before_script:
   - cd ${TF_ROOT}
   - echo ${AUTHORIZED_KEY} | base64 -d > ./authorized_key.json
-  - export TF_HTTP_USERNAME="gitlab-ci-token"
-  - export TF_HTTP_PASSWORD="${CI_TOKEN}"
 
 init:
   stage: validate
