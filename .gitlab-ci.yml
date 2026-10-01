@@ -3,6 +3,7 @@ stages:
   - plan 
   - apply
   - test
+  - destroy
 
 variables:
     TF_ROOT: ${CI_PROJECT_DIR}/infra
@@ -28,3 +29,13 @@ format:
   rules:
     - if: $OPERATION == "terraform"
       when: always 
+
+destroy:
+  stage: destroy
+  image: hashicorp/terraform:1.6.6 
+  script:
+    - terraform destroy
+  rules:
+    - if: $OPERATION == "destroy"
+      when: always
+  
