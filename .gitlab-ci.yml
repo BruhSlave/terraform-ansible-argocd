@@ -1,5 +1,4 @@
 stages:
-  - init
   - validate
   - plan 
   - apply
@@ -19,20 +18,11 @@ before_script:
   - cd ${TF_ROOT}
   - echo ${AUTHORIZED_KEY} | base64 -d > ./authorized_key.json
 
-init:
-  stage: init
-  image: hashicorp/terraform:1.6.6 
-  script:
-    - test -n "$TF_HTTP_PASSWORD" && echo "TF_HTTP_PASSWORD is set" || echo "TF_HTTP_PASSWORD is EMPTY"
-    - terraform init
-  rules:
-    - if: $OPERATION == "terraform"
-      when: always 
-
 format:
   stage: validate
   image: hashicorp/terraform:1.6.6  
   script:
+    - terraform init
     - terraform fmt -check -recursive
     - terraform validate
   rules:
