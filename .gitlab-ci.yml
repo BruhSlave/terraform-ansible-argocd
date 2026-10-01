@@ -25,6 +25,7 @@ init:
   stage: init
   image: hashicorp/terraform:1.6.6 
   script:
+    - test -n "$TF_HTTP_PASSWORD" && echo "TF_HTTP_PASSWORD is set" || echo "TF_HTTP_PASSWORD is EMPTY"
     - terraform init
   rules:
     - if: $OPERATION == "terraform"
