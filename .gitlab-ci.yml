@@ -30,6 +30,13 @@ format:
     - if: $OPERATION == "terraform"
       when: always 
 
+plan:
+  stage: plan
+  image: hashicorp/terraform:1.6.6 
+  script:
+    - terraform init
+    - terraform plan
+    
 destroy:
   stage: destroy
   image: hashicorp/terraform:1.6.6 
