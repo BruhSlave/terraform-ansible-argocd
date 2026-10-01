@@ -1,4 +1,5 @@
 stages:
+  - init
   - validate
   - plan 
   - apply
@@ -21,10 +22,10 @@ before_script:
   - echo ${AUTHORIZED_KEY} | base64 -d > ./authorized_key.json
 
 init:
-  stage: validate
+  stage: init
   image: hashicorp/terraform:1.6.6 
   script:
-    - terraform init -backend=false
+    - terraform init
   rules:
     - if: $OPERATION == "terraform"
       when: always 
@@ -34,19 +35,7 @@ format:
   image: hashicorp/terraform:1.6.6  
   script:
     - terraform fmt -check -recursive
-  rules:
-    - if: $OPERATION == "terraform"
-      when: always 
-
-validate:
-  stage: validate
-  image: hashicorp/terraform:1.6.6 
-  script: 
     - terraform validate
   rules:
     - if: $OPERATION == "terraform"
       when: always 
-      
-
-
-
