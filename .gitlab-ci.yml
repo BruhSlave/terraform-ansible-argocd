@@ -20,6 +20,7 @@ variables:
 before_script:
   - cd ${TF_ROOT}
   - echo ${AUTHORIZED_KEY} | base64 -d > ./authorized_key.json
+  - test -n "$TF_HTTP_PASSWORD" && echo "TF_HTTP_PASSWORD is set" || echo "TF_HTTP_PASSWORD is EMPTY"
 
 init:
   stage: init
