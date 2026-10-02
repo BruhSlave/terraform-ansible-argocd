@@ -21,7 +21,7 @@ resource "yandex_compute_instance" "prod" {
   }
 
   network_interface {
-    subnet_id          = var.subnet_id
+    subnet_id          = yandex_vpc_subnet.main_subnet.id
     security_group_ids = [yandex_vpc_security_group.prod.id]
   }
 }
