@@ -13,10 +13,6 @@ variable "zone" {
   default = "ru-central1-a"
 }
 
-variable "subnet_id" {
-  type = string
-}
-
 variable "cores" {
   type    = number
   default = 2
