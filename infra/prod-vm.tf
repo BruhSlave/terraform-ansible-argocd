@@ -14,14 +14,14 @@ resource "yandex_compute_instance" "this" {
 
   boot_disk {
     initialize_params {
-      type = var.disk_type
+      type     = var.disk_type
       image_id = data.yandex_compute_image.image.id
-      size = var.disk_size
+      size     = var.disk_size
     }
   }
 
   network_interface {
-    subnet_id = var.subnet_id
+    subnet_id          = var.subnet_id
     security_group_ids = [yandex_vpc_security_group.prod.id]
   }
 }

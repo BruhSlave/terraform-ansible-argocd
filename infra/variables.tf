@@ -9,12 +9,12 @@ variable "cloud_id" {
 }
 
 variable "zone" {
-  type = string
+  type    = string
   default = "ru-central1-a"
 }
 
 variable "subnet_id" {
-  type = string 
+  type = string
 }
 
 variable "cores" {
@@ -33,11 +33,11 @@ variable "disk_size" {
 }
 
 variable "image_id" {
-  type = string
+  type    = string
   default = "ubuntu-2204-lts"
 }
 
 variable "disk_type" {
-  type = string 
+  type    = string
   default = "network_hdd"
 }
