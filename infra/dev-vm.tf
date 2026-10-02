@@ -1,8 +1,8 @@
-data "yandex_compute_image" "image" {
+data "yandex_compute_image" "dev_image" {
   family = var.image_id
 }
 
-resource "yandex_compute_instance" "this" {
+resource "yandex_compute_instance" "dev" {
   name        = var.name
   platform_id = "standard-v3"
   zone        = var.zone
@@ -15,7 +15,7 @@ resource "yandex_compute_instance" "this" {
   boot_disk {
     initialize_params {
       type     = var.disk_type
-      image_id = data.yandex_compute_image.image.id
+      image_id = data.yandex_compute_image.dev_image.id
       size     = var.disk_size
     }
   }
