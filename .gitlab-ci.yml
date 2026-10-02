@@ -36,6 +36,9 @@ plan:
   script:
     - terraform init
     - terraform plan
+  rules:
+    - if: $OPERATION == "terraform"
+      when: always 
     
 destroy:
   stage: destroy
