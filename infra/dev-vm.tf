@@ -3,7 +3,7 @@ data "yandex_compute_image" "dev_image" {
 }
 
 resource "yandex_compute_instance" "dev" {
-  name        = var.name
+  name        = "dev-vm"
   platform_id = "standard-v3"
   zone        = var.zone
 
