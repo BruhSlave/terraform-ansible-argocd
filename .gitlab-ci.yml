@@ -50,6 +50,7 @@ plan:
   rules:
     - if: $OPERATION == "terraform"
       when: always 
+    - if: '$[[ inputs.terraform ]] == "plan"' 
     
 destroy:
   stage: destroy
