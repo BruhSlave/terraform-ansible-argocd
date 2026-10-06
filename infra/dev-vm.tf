@@ -22,5 +22,6 @@ resource "yandex_compute_instance" "dev" {
 
   network_interface {
     subnet_id = yandex_vpc_subnet.main_subnet.id
+    nat       = true
   }
 }
