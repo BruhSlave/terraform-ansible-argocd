@@ -71,7 +71,8 @@ apply:
 terratest:
   stage: terratest
   script:
-    - cd infta/test
+    - pwd
+    - cd test
     - go mod init terratest
     - go mod tidy
     - go test -v
