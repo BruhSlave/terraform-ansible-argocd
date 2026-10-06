@@ -71,10 +71,7 @@ apply:
 terratest:
   stage: terratest
   script:
-    - pwd
     - cd test
-    - go mod init terratest
-    - go mod tidy
     - go test -v
   needs:
     - apply
