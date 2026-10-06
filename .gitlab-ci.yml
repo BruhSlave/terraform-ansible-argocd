@@ -68,6 +68,19 @@ apply:
     - if: '$OPERATION == "terraform" && $TF_ACTION == "apply"' 
       when: always 
 
+terratest:
+  stage: terratest
+  script:
+    - cd test
+    - go mod init terratest
+    - go mod tidy
+    - go test -v
+  needs:
+    - apply
+  dependencies:
+    - apply
+  allow_failure: false
+
 destroy:
   stage: destroy
   image: hashicorp/terraform:1.6.6 
