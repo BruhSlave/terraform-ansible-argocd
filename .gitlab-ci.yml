@@ -2,7 +2,8 @@ stages:
   - validate
   - plan 
   - apply
-  - test
+  - checkov
+  - terratest
   - destroy
 
 variables:
@@ -35,7 +36,16 @@ format:
     - terraform fmt -check -recursive
     - terraform validate
   rules:
-    - if: $OPERATION == "terraform"
+    - if: '$OPERATION == "terraform" && $TF_ACTION == "plan"' 
+      when: always 
+
+checkov:
+  stage: checkov
+  image: bridgecrew/checkov
+  script:
+    - checkov -d . 
+  rules:
+    - if: '$OPERATION == "terraform" && $TF_ACTION == "plan"' 
       when: always 
 
 plan:
