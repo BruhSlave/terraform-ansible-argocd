@@ -5,16 +5,6 @@ stages:
   - test
   - destroy
 
-spec:
-  inputs:
-    terraform:
-      description: "Select Terraform stage"
-      options:
-        - plan
-        - apply
-        - destroy
-      default: plan
-
 variables:
     TF_ROOT: ${CI_PROJECT_DIR}/infra
     TF_VAR_cloud_id: ${YC_CLOUD_ID}
@@ -24,7 +14,6 @@ variables:
       value: "terraform"
       options:
         - terraform
-        - destroy
 
 before_script:
   - cd ${TF_ROOT}
