@@ -53,9 +53,9 @@ apply:
   image: hashicorp/terraform:1.6.6 
   script:
     - terraform init
-    - terraform apply
+    - terraform apply -auto-approve
   rules:
-    - if: '$OPERATION == "terraform" && $TF_ACTION == "plan"' 
+    - if: '$OPERATION == "terraform" && $TF_ACTION == "apply"' 
       when: always 
 
 destroy:
@@ -63,7 +63,7 @@ destroy:
   image: hashicorp/terraform:1.6.6 
   script:
     - terraform init
-    - terraform destroy
+    - terraform destroy -auto-approve
   rules:
     - if: '$OPERATION == "terraform" && $TF_ACTION == "destroy"'
       when: always
