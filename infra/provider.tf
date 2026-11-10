@@ -15,6 +15,7 @@ terraform {
     retry_wait_min=5
     username = "terraform"
   }
+}
 
 provider "yandex" {
   service_account_key_file = "authorized_key.json"
