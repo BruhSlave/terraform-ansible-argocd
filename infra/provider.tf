@@ -7,15 +7,14 @@ terraform {
   required_version = ">= 0.13"
 
   backend "http" {
-    address        = "https://cloud-services-engineer.gitlab.yandexcloud.net/api/v4/projects/180/terraform/state/tfstate"
-    lock_address   = "https://cloud-services-engineer.gitlab.yandexcloud.net/api/v4/projects/180/terraform/state/tfstate/lock"
-    unlock_address = "https://cloud-services-engineer.gitlab.yandexcloud.net/api/v4/projects/180/terraform/state/tfstate/lock"
-    lock_method    = "POST"
-    unlock_method  = "DELETE"
-    retry_wait_min = 5
-    username       = "terraform"
+    address = "https://cloud-services-engineer.gitlab.students-projects.ru/api/v4/projects/180/terraform/state/tfstate"
+    lock_address="https://cloud-services-engineer.gitlab.students-projects.ru/api/v4/projects/180/terraform/state/tfstate/lock"
+    unlock_address="https://cloud-services-engineer.gitlab.students-projects.ru/api/v4/projects/180/terraform/state/tfstate/lock"
+    lock_method="POST"
+    unlock_method="DELETE"
+    retry_wait_min=5
+    username = "terraform"
   }
-}
 
 provider "yandex" {
   service_account_key_file = "authorized_key.json"
