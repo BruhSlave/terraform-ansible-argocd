@@ -33,6 +33,15 @@ variables:
 before_script:
   - cd ${TF_ROOT}
   - echo ${AUTHORIZED_KEY} | base64 -d > ./authorized_key.json
+  - |
+    cat > ~/.terraformrc <<'EOF'
+    provider_installation {
+      network_mirror {
+        url = "https://terraform-mirror.yandexcloud.net/"
+        include = ["registry.terraform.io/*/*"]
+      }
+    }
+    EOF
 
 format:
   stage: validate
