@@ -12,8 +12,6 @@ default:
     - docker
 
 variables:
-    TF_HTTP_USERNAME: "terraform"
-    TF_HTTP_PASSWORD: ${TF_HTTP_PASSWORD}
     TF_ROOT: ${CI_PROJECT_DIR}/infra
     TF_VAR_cloud_id: ${YC_CLOUD_ID}
     TF_VAR_folder_id: ${YC_FOLDER_ID}
