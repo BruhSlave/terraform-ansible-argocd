@@ -46,7 +46,9 @@ format:
 
 checkov:
   stage: checkov
-  image: bridgecrew/checkov
+  image:
+    name: bridgecrew/checkov
+    entrypoint: [""]
   script:
     - checkov -d . 
   rules:
