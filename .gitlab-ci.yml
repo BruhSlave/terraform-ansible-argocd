@@ -5,6 +5,7 @@ stages:
   - checkov
   - terratest
   - destroy
+  - configure
 
 default:
   tags:
