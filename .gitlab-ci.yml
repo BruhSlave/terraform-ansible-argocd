@@ -94,6 +94,13 @@ apply:
 terratest:
   stage: terratest
   image: golang:1.27.1
+  before_script:
+      - apt-get update
+      - apt-get install -y curl unzip
+      - curl -L https://github.com/opentofu/opentofu/releases/download/v1.27.1/tofu_1.27.1_linux_amd64.zip -o tofu.zip
+      - unzip tofu.zip -d /usr/local/bin/
+      - chmod +x /usr/local/bin/tofu
+      - tofu --version
   script:
     - cd test
     - go test -v
