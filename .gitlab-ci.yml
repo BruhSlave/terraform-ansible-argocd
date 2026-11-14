@@ -94,8 +94,14 @@ apply:
 terratest:
   stage: terratest
   image: golang:1.27.1
+  before_script:
+  - apt-get update
+  - apt-get install -y curl unzip
+  - curl -fL https://releases.hashicorp.com/terraform/1.6.6/terraform_1.6.6_linux_amd64.zip -o terraform.zip
+  - unzip terraform.zip -d /usr/local/bin/
+  - terraform --version
   script:
-    - cd test
+    - cd ${TF_ROOT}/test
     - go test -v
   needs:
     - apply
