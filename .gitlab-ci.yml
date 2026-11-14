@@ -97,7 +97,7 @@ terratest:
   before_script:
       - apt-get update
       - apt-get install -y curl unzip
-      - curl -L https://github.com/opentofu/opentofu/releases/download/v1.27.1/tofu_1.27.1_linux_amd64.zip -o tofu.zip
+      - curl -fL https://github.com/opentofu/opentofu/releases/download/v1.13.9/tofu_1.13.9_linux_amd64.zip -o tofu.zip
       - unzip tofu.zip -d /usr/local/bin/
       - chmod +x /usr/local/bin/tofu
       - tofu --version
