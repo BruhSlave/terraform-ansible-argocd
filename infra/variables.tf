@@ -35,5 +35,5 @@ variable "image_id" {
 
 variable "disk_type" {
   type    = string
-  default = "network-ssd"
+  default = "network-hdd"
 }
