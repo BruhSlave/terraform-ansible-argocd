@@ -102,8 +102,7 @@ terratest:
       - chmod +x /usr/local/bin/tofu
       - tofu --version
   script:
-    - pwd
-    - cd test
+    - cd ${TF_ROOT}/test
     - go test -v
   needs:
     - apply
