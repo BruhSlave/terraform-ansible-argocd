@@ -87,6 +87,10 @@ apply:
   script:
     - terraform init
     - terraform apply -auto-approve
+    - cp "$(command -v terraform)" "${CI_PROJECT_DIR}/terraform"
+  artifacts:
+    paths:
+      - terraform
   rules:
     - if: '$OPERATION == "terraform" && $TF_ACTION == "apply"' 
       when: always 
@@ -95,16 +99,25 @@ terratest:
   stage: terratest
   image: golang:1.27.1
   before_script:
-  - apt-get update
-  - apt-get install -y curl unzip
-  - curl -fL https://releases.hashicorp.com/terraform/1.6.6/terraform_1.6.6_linux_amd64.zip -o terraform.zip
-  - unzip terraform.zip -d /usr/local/bin/
-  - terraform --version
+    - cd ${TF_ROOT}
+    - echo ${AUTHORIZED_KEY} | base64 -d > ${TF_ROOT}/authorized_key.json
+    - |
+      cat > ~/.terraformrc <<'EOF'
+      provider_installation {
+        network_mirror {
+          url = "https://terraform-mirror.yandexcloud.net/"
+          include = ["registry.terraform.io/*/*"]
+        }
+      }
+      EOF
+    - cp "${CI_PROJECT_DIR}/terraform" /usr/local/bin/terraform
+    - chmod +x /usr/local/bin/terraform
   script:
-    - cd ${TF_ROOT}/test
+    - cd test
     - go test -v
   needs:
-    - apply
+    - job: apply
+      artifacts: true
   rules:
     - if: '$OPERATION == "terraform" && $TF_ACTION == "apply"' 
       when: on_success
