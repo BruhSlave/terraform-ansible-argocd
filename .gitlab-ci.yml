@@ -93,7 +93,7 @@ apply:
 
 terratest:
   stage: terratest
-  image: golang:1.23
+  image: golang:1.27.1
   script:
     - cd test
     - go test -v
