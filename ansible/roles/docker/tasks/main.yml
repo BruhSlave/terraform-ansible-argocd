@@ -1,31 +1,24 @@
 - name: Install required system packages
   ansible.builtin.apt:
-    name: "{{ docker_required_packages }}"
+    name: "{{ docker_dependencies }}"
     state: present
     update_cache: true
-    cache_valid_time: 3600
 
-- name: Create directory for apt keyrings
+- name: Ensure keyrings directory exists
   ansible.builtin.file:
-    path: "{{ docker_apt_gpg_key_path | dirname }}"
+    path: "{{ docker_keyring_dir }}"
     state: directory
     mode: "0755"
 
 - name: Add Docker GPG apt key
   ansible.builtin.get_url:
-    url: "{{ docker_apt_gpg_key_url }}"
-    dest: "{{ docker_apt_gpg_key_path }}"
+    url: "{{ docker_apt_repo_url }}/gpg"
+    dest: "{{ docker_keyring_path }}"
     mode: "0644"
 
 - name: Add Docker repository
-  ansible.builtin.deb822_repository:
-    name: docker
-    types: deb
-    uris: "{{ docker_apt_repository_url }}"
-    suites: "{{ ansible_facts['distribution_release'] }}"
-    components: stable
-    architectures: "{{ 'arm64' if ansible_facts['architecture'] == 'aarch64' else 'amd64' }}"
-    signed_by: "{{ docker_apt_gpg_key_path }}"
+  ansible.builtin.apt_repository:
+    repo: "deb [arch=amd64 signed-by={{ docker_keyring_path }}] {{ docker_apt_repo_url }} {{ ansible_distribution_release }} stable"
     state: present
 
 - name: Install Docker
@@ -34,21 +27,8 @@
     state: present
     update_cache: true
 
-- name: Configure Docker registry mirrors
-  ansible.builtin.copy:
-    content: "{{ {'registry-mirrors': docker_registry_mirrors} | to_nice_json }}\n"
-    dest: "{{ docker_daemon_config_path }}"
-    mode: "0644"
-  register: docker_daemon_config
-
-- name: Restart Docker to apply daemon configuration
-  ansible.builtin.service:
-    name: docker
-    state: restarted
-  when: docker_daemon_config is changed
-
 - name: Ensure Docker service is running
-  ansible.builtin.service:
+  ansible.builtin.systemd:
     name: docker
     state: started
     enabled: true

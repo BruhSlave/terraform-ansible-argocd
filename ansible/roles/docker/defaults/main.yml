@@ -1,21 +1,14 @@
-docker_required_packages:
+docker_dependencies:
   - ca-certificates
   - curl
   - gnupg
-  - python3-apt
+  - python3-docker
 
-docker_apt_gpg_key_url: "https://download.docker.com/linux/ubuntu/gpg"
-docker_apt_gpg_key_path: "/etc/apt/keyrings/docker.asc"
-
-docker_apt_repository_url: "https://download.docker.com/linux/ubuntu"
+docker_apt_repo_url: https://download.docker.com/linux/ubuntu
+docker_keyring_dir: /etc/apt/keyrings
+docker_keyring_path: /etc/apt/keyrings/docker.asc
 
 docker_packages:
   - docker-ce
   - docker-ce-cli
   - containerd.io
-  - docker-buildx-plugin
-  - docker-compose-plugin
-
-docker_registry_mirrors: []
-
-docker_daemon_config_path: "/etc/docker/daemon.json"
