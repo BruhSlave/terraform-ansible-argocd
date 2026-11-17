@@ -1,5 +1,5 @@
 dev:
   hosts:
-    51.250.6.194:
+      ansible_host: "{{ lookup('env', 'VM_DEV_ADDRESS') }}"
       ansible_user: ubuntu
       ansible_ssh_private_key_file: ~/.ssh/ansible_key
