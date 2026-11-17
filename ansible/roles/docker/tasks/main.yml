@@ -1,9 +1,3 @@
-- name: Update Ubuntu packages
-  ansible.builtin.apt:
-    update_cache: true
-    upgrade: dist
-    autoremove: true
-
 - name: Install required system packages
   ansible.builtin.apt:
     name: "{{ docker_dependencies }}"
@@ -16,15 +10,27 @@
     state: directory
     mode: "0755"
 
+- name: Check if Docker GPG key exists
+  ansible.builtin.stat:
+    path: "{{ docker_keyring_path }}"
+  register: docker_key
+
 - name: Add Docker GPG apt key
   ansible.builtin.get_url:
     url: "{{ docker_apt_repo_url }}/gpg"
     dest: "{{ docker_keyring_path }}"
     mode: "0644"
+  when: not docker_key.stat.exists
 
 - name: Add Docker repository
-  ansible.builtin.apt_repository:
-    repo: "deb [arch=amd64 signed-by={{ docker_keyring_path }}] {{ docker_apt_repo_url }} {{ ansible_distribution_release }} stable"
+  ansible.builtin.deb822_repository:
+    name: docker
+    types: deb
+    uris: "{{ docker_apt_repo_url }}"
+    suites: "{{ ansible_distribution_release }}"
+    components: stable
+    architectures: amd64
+    signed_by: "{{ docker_keyring_path }}"
     state: present
 
 - name: Install Docker
