@@ -11,6 +11,40 @@
     state: directory
     mode: "0755"
 
+
+# Network diagnostics
+
+- name: Check IPv4 routes
+  ansible.builtin.command: ip -4 route
+  register: routes
+  changed_when: false
+
+- name: Show IPv4 routes
+  ansible.builtin.debug:
+    var: routes.stdout
+
+- name: Check DNS resolution
+  ansible.builtin.command: getent ahosts download.docker.com
+  register: dns_result
+  changed_when: false
+  failed_when: false
+
+- name: Show DNS result
+  ansible.builtin.debug:
+    var: dns_result.stdout
+
+- name: Check Docker repository connectivity
+  ansible.builtin.command:
+    cmd: curl -4 -I --connect-timeout 10 https://download.docker.com/linux/ubuntu/gpg
+  register: connectivity
+  changed_when: false
+  failed_when: false
+
+- name: Show connectivity result
+  ansible.builtin.debug:
+    var: connectivity
+
+
 - name: Add Docker GPG apt key
   ansible.builtin.get_url:
     url: "{{ docker_apt_gpg_key_url }}"
