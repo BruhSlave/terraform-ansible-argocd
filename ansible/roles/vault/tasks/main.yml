@@ -1,0 +1,31 @@
+- name: Create directory for Vault configuration
+  ansible.builtin.file:
+    path: "{{ vault_config_dir }}"
+    state: directory
+    mode: "0755"
+
+- name: Create Vault data directory
+  ansible.builtin.file:
+    path: "{{ vault_data_dir }}"
+    state: directory
+    mode: "0755"
+
+- name: Check if Vault container exists
+  ansible.builtin.command:
+    cmd: "docker inspect {{ vault_container_name }}"
+  register: vault_container
+  changed_when: false
+  failed_when: false
+
+- name: Run Vault container in dev mode
+  ansible.builtin.command:
+    cmd: >-
+      docker run -d
+      --name {{ vault_container_name }}
+      --restart unless-stopped
+      --cap-add IPC_LOCK
+      -p {{ vault_port }}:8200
+      -e VAULT_DEV_ROOT_TOKEN_ID={{ vault_root_token }}
+      {{ vault_image }}
+      server -dev -dev-listen-address=0.0.0.0:8200
+  when: vault_container.rc != 0

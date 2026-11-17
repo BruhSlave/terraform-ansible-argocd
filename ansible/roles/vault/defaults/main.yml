@@ -1,0 +1,6 @@
+vault_image: "hashicorp/vault:1.18"
+vault_container_name: vault
+vault_port: 8200
+vault_root_token: "root"
+vault_config_dir: /opt/vault/config
+vault_data_dir: /opt/vault/data

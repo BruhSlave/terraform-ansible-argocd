@@ -1,0 +1,7 @@
+- name: Deploy Vault in dev mode
+  hosts: dev
+  become: true
+
+  roles:
+    - docker
+    - vault
