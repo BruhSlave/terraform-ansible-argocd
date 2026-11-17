@@ -44,6 +44,22 @@
   ansible.builtin.debug:
     var: connectivity
 
+- name: Check external HTTPS connectivity
+  ansible.builtin.shell: |
+    for url in \
+      https://example.com \
+      https://storage.yandexcloud.net \
+      https://download.docker.com/linux/ubuntu/gpg
+    do
+      echo "Testing $url"
+      curl -4 -I -sS --connect-timeout 5 "$url" || true
+    done
+  register: external_test
+  changed_when: false
+
+- name: Show external connectivity
+  ansible.builtin.debug:
+    var: external_test.stdout_lines
 
 - name: Add Docker GPG apt key
   ansible.builtin.get_url:
