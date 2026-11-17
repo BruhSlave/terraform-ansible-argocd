@@ -37,3 +37,8 @@ variable "disk_type" {
   type    = string
   default = "network-hdd"
 }
+
+variable "ssh_public_key" {
+  description = "Public SSH key for dev VM"
+  type        = string
+}

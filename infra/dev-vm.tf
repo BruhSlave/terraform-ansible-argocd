@@ -24,4 +24,8 @@ resource "yandex_compute_instance" "dev" {
     subnet_id = yandex_vpc_subnet.main_subnet.id
     nat       = true
   }
+
+  metadata = {
+    ssh-keys = "ubuntu:${var.ssh_public_key}"
+  }
 }
