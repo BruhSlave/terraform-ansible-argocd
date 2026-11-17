@@ -1,4 +1,4 @@
-server:
+dev:
   hosts:
     89.169.139.5:
       ansible_user: ubuntu
