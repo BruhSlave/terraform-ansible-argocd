@@ -138,7 +138,7 @@ configure:
   script:
     - test -n "$VM_DEV_ADDRESS" || (echo "VM_DEV_ADDRESS is empty" && exit 1)
     - cd ansible
-    - ansible-playbook -i inventory/vm.yml ansible-playbook.yml
+    - ansible-playbook -i inventory/vm.yml -e "ansible_host=${VM_DEV_ADDRESS}" ansible-playbook.yml
   rules:
     - if: '$OPERATION == "ansible"'
 
