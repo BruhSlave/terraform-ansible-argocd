@@ -11,65 +11,11 @@
     state: directory
     mode: "0755"
 
-
-# Network diagnostics
-
-- name: Check IPv4 routes
-  ansible.builtin.command: ip -4 route
-  register: routes
-  changed_when: false
-
-- name: Show IPv4 routes
-  ansible.builtin.debug:
-    var: routes.stdout
-
-- name: Check DNS resolution
-  ansible.builtin.command: getent ahosts download.docker.com
-  register: dns_result
-  changed_when: false
-  failed_when: false
-
-- name: Show DNS result
-  ansible.builtin.debug:
-    var: dns_result.stdout
-
-- name: Check Docker repository connectivity
-  ansible.builtin.command:
-    cmd: curl -4 -I --connect-timeout 10 https://download.docker.com/linux/ubuntu/gpg
-  register: connectivity
-  changed_when: false
-  failed_when: false
-
-- name: Show connectivity result
-  ansible.builtin.debug:
-    var: connectivity
-
-- name: Check external HTTPS connectivity
-  ansible.builtin.shell: |
-    for url in \
-      https://example.com \
-      https://storage.yandexcloud.net \
-      https://download.docker.com/linux/ubuntu/gpg
-    do
-      echo "Testing $url"
-      curl -4 -I -sS --connect-timeout 5 "$url" || true
-    done
-  register: external_test
-  changed_when: false
-
-- name: Show external connectivity
-  ansible.builtin.debug:
-    var: external_test.stdout_lines
-
 - name: Add Docker GPG apt key
   ansible.builtin.get_url:
     url: "{{ docker_apt_gpg_key_url }}"
     dest: "{{ docker_apt_gpg_key_path }}"
     mode: "0644"
-  register: docker_network_task
-  until: docker_network_task is succeeded
-  retries: 5
-  delay: 10
 
 - name: Add Docker repository
   ansible.builtin.deb822_repository:
@@ -87,10 +33,6 @@
     name: "{{ docker_packages }}"
     state: present
     update_cache: true
-  register: docker_network_task
-  until: docker_network_task is succeeded
-  retries: 5
-  delay: 10
 
 - name: Configure Docker registry mirrors
   ansible.builtin.copy:
@@ -110,4 +52,3 @@
     name: docker
     state: started
     enabled: true
-
