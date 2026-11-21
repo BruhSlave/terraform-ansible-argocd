@@ -134,11 +134,11 @@ configure:
     - chmod 600 ~/.ssh/ansible_key
     - export ANSIBLE_HOST_KEY_CHECKING=False
     - export ANSIBLE_CONFIG="${CI_PROJECT_DIR}/ansible/ansible.cfg"
+    - ansible-galaxy collection install community.docker
   script:
     - test -n "$VM_DEV_ADDRESS" || (echo "VM_DEV_ADDRESS is empty" && exit 1)
     - cd ansible
     - ansible-playbook -i inventory/vm.yml -e "ansible_host=${VM_DEV_ADDRESS}" ansible-playbook.yml
-    - ansible-galaxy collection install community.docker
   rules:
     - if: '$OPERATION == "ansible"'
 
