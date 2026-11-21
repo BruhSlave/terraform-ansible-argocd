@@ -17,15 +17,22 @@
   changed_when: false
   failed_when: false
 
+
+- name: Pull Vault Docker image
+  community.docker.docker_image:
+    name: "{{ vault_image }}"
+    source: pull
+
 - name: Run Vault container in dev mode
-  ansible.builtin.command:
-    cmd: >-
-      docker run -d
-      --name {{ vault_container_name }}
-      --restart unless-stopped
-      --cap-add IPC_LOCK
-      -p {{ vault_port }}:8200
-      -e VAULT_DEV_ROOT_TOKEN_ID={{ vault_root_token }}
-      {{ vault_image }}
-      server -dev -dev-listen-address=0.0.0.0:8200
-  when: vault_container.rc != 0
+  community.docker.docker_container:
+    name: "{{ vault_container_name }}"
+    image: "{{ vault_image }}"
+    state: started
+    restart_policy: unless-stopped
+    capabilities:
+      - IPC_LOCK
+    published_ports:
+      - "{{ vault_port }}:8200"
+    env:
+      VAULT_DEV_ROOT_TOKEN_ID: "{{ vault_root_token }}"
+    command: server -dev -dev-listen-address=0.0.0.0:8200

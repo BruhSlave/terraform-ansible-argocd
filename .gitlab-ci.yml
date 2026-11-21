@@ -43,7 +43,6 @@ before_script:
       }
     }
     EOF
-
 format:
   stage: validate
   image:
@@ -139,6 +138,7 @@ configure:
     - test -n "$VM_DEV_ADDRESS" || (echo "VM_DEV_ADDRESS is empty" && exit 1)
     - cd ansible
     - ansible-playbook -i inventory/vm.yml -e "ansible_host=${VM_DEV_ADDRESS}" ansible-playbook.yml
+    - ansible-galaxy collection install community.docker
   rules:
     - if: '$OPERATION == "ansible"'
 
