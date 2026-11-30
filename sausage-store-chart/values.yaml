@@ -1,8 +1,10 @@
 global:
   imagePullPolicy: Always
   environment: production
-
-
+  vault:
+    host: 89.169.128.240
+    name: vault
+    vaultToken: root 
 
 frontend:
   replicas: 1
@@ -27,8 +29,6 @@ frontend:
       memory: "128Mi"
       cpu: "200m"
   nginxConf: nginx.conf
-
-
 
 backend:
   annotations:
@@ -77,8 +77,6 @@ backend:
         cpu: "100m"
         memory: "512Mi"
 
-
-
 backend-report:
   replicas: 2
   image: "iezek1il/sausage-reporter:latest"
@@ -98,8 +96,6 @@ backend-report:
     minReplicas: 1
     maxReplicas: 5
     targetCPUUtilizationPercentage: 70
-
-
 
 infra:
   postgresql:
@@ -142,4 +138,3 @@ infra:
       limits:
         memory: "512Mi"
         cpu: "250m"
-

@@ -6,6 +6,8 @@ stages:
   - terratest
   - destroy
   - configure
+  - build 
+  - package
 
 default:
   tags:
@@ -22,6 +24,7 @@ variables:
       options:
         - terraform
         - ansible
+        - k8s
 
     TF_ACTION:
       description: "Select terraform stage"
@@ -141,6 +144,36 @@ configure:
     - ansible-playbook -i inventory/vm.yml -e "ansible_host=${VM_DEV_ADDRESS}" ansible-playbook.yml
   rules:
     - if: '$OPERATION == "ansible"'
+
+build-and-push-images:
+  stage: build 
+  before_script:
+    - docker login -u $DOCKER_HUB_USER -p $DOCKER_HUB_PASSWORD
+  script:
+    - docker build --build-arg VERSION=$CI_COMMIT_SHA --push -t iezek1il/sausage-backend:latest ./backend/
+    - docker build --push -t iezek1il/sausage-frontend:latest ./frontend/
+    - docker build --push -t iezek1il/sausage-reporter:latest ./backend-report/ 
+  rules:
+    - if: $OPERATION == "k8s"
+      when: always
+
+package-helm-chart:
+  stage: package 
+  image: 
+    name: alpine/helm:3.12.0
+    entrypoint: [""]
+  before_script:
+    - apk add curl
+  script:
+    - helm package ./sausage-store-chart/
+    - curl -u "$NEXUS_USER:$NEXUS_PASS" --upload-file sausage-store-*.tgz "https://nexus.infra.students-projects.ru/repository/sausage-store/"
+  needs:
+    - build-and-push-images
+  rules:
+    - if: $OPERATION == "k8s"
+      when: manual 
+  tags:
+    - docker
 
 destroy:
   stage: destroy
