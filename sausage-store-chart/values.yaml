@@ -68,7 +68,7 @@ backend:
     initialDelaySeconds: 120
     periodSeconds: 5
   vpa:
-    enabled: true
+    enabled: false
     containerPolicies:
       minAllowed: 
         cpu: "50m"
