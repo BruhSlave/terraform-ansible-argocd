@@ -15,7 +15,7 @@ WORKDIR /app
 
 RUN addgroup --system jaruser \
   && adduser -S -s /bin/false -G jaruser jaruser -D -H \
-  && apk add --no-cache dumb-init==1.2.5-r3 \
+  && apk add --no-cache dumb-init \
   && apk add --update curl \
   && rm -rf /var/cache/apk/* \
   && mkdir -p /logs/reports \
