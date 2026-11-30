@@ -151,12 +151,13 @@ build-and-push-images:
     name: docker:27.4
     entrypoint: [""]
   services:
-    - docker:27.4-dind
+    - name: docker:27.4-dind
+      command: ["--tls=false"]
   variables:
-    DOCKER_HOST: tcp://docker:2376
-    DOCKER_TLS_CERTDIR: "/certs"
+    DOCKER_HOST: tcp://docker:2375
+    DOCKER_TLS_CERTDIR: ""
   before_script:
-    - docker login -u $DOCKER_HUB_USER -p $DOCKER_HUB_PASSWORD
+    - echo "$DOCKER_HUB_PASSWORD" | docker login -u $DOCKER_HUB_USER --password-stdin
   script:
     - docker build --build-arg VERSION=$CI_COMMIT_SHA --push -t iezek1il/sausage-backend:latest ./backend/
     - docker build --push -t iezek1il/sausage-frontend:latest ./frontend/
