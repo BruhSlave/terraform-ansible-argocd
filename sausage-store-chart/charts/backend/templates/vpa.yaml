@@ -22,11 +22,11 @@ spec:
     containerPolicies:
     - containerName: "{{ .Chart.Name }}"
       minAllowed:
-        cpu: {{ .Values.vpa.containerPolicies.minAllowed.cpu }}
-        memory: {{ .Values.vpa.containerPolicies.minAllowed.memory }}
+        cpu: {{ .Values.backend.vpa.containerPolicies.minAllowed.cpu }}
+        memory: {{ .Values.backend.vpa.containerPolicies.minAllowed.memory }}
       maxAllowed:
-        cpu: {{ .Values.vpa.containerPolicies.maxAllowed.cpu }}
-        memory: {{ .Values.vpa.containerPolicies.maxAllowed.memory }}
+        cpu: {{ .Values.backend.vpa.containerPolicies.maxAllowed.cpu }}
+        memory: {{ .Values.backend.vpa.containerPolicies.maxAllowed.memory }}
       controlledResources:
       - cpu
       - memory
