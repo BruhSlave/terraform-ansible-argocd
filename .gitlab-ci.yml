@@ -166,7 +166,7 @@ package-helm-chart:
     - apk add curl
   script:
     - helm package ./sausage-store-chart/
-    - curl -u "$NEXUS_USER:$NEXUS_PASS" --upload-file sausage-store-*.tgz "https://nexus.infra.students-projects.ru/repository/sausage-store/"
+    - curl -u "$NEXUS_USER:$NEXUS_PASS" --upload-file sausage-store-*.tgz "https://nexus.infra.students-projects.ru/repository/s22354883-helm/"
   needs:
     - build-and-push-images
   rules:
