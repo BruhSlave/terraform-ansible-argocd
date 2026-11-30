@@ -28,7 +28,7 @@ variables:
 
     TF_ACTION:
       description: "Select terraform stage"
-      value: "test"
+      value: "plan"
       options:
         - "plan"
         - "apply"
