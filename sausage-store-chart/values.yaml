@@ -105,7 +105,7 @@ backend-report:
   env:
     port: 8080
     db: mongodb://reports:reportspassword@mongodb:27017/sausage-store
-  image: iezek1il/sausage-backend-report:latest
+  image: iezek1il/sausage-backend-reporter:latest
   resources:
     requests:
       memory: "64Mi"
