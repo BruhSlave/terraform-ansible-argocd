@@ -40,11 +40,11 @@ spec:
         - containerPort: {{ .Values.mongodb.containerPort }}
         resources:
           requests:
-            memory: "128Mi"
-            cpu: "25m"
+            cpu: 50m
+            memory: 256Mi
           limits:
-            memory: "256Mi"
-            cpu: "200m"
+            cpu: 300m
+            memory: 512Mi
         volumeMounts:
         - name: mongodb-data
           mountPath: /data/db
