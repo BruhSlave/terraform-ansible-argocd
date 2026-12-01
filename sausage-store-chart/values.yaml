@@ -13,7 +13,7 @@ frontend:
   service:
     port: 80
   ingress:
-    host: front-iezekiil.2sem.students-projects.ru
+    host: s22354883.2sem.students-projects.ru
     path: /
     pathType: Prefix
   containerPort: 80
