@@ -164,8 +164,8 @@ metadata:
   annotations:
     helm.sh/hook-weight: "-50"
 data:
-  MONGO_INITDB_ROOT_USERNAME: {{ .Values.infra.mongodb.env.MONGO_INITDB_ROOT_USERNAME }}
-  MONGO_INITDB_ROOT_PASSWORD: {{ .Values.infra.mongodb.env.MONGO_INITDB_ROOT_PASSWORD }}
-  MONGO_REPORTS_DATABASE: {{ .Values.infra.mongodb.env.MONGO_REPORTS_DATABASE }}
-  MONGO_REPORTS_USERNAME: {{ .Values.infra.mongodb.env.MONGO_REPORTS_USERNAME }}
-  MONGO_REPORTS_PASSWORD: {{ .Values.infra.mongodb.env.MONGO_REPORTS_PASSWORD }}
+  MONGO_INITDB_ROOT_USERNAME: {{ .Values.mongodb.env.MONGO_INITDB_ROOT_USERNAME | quote }}
+  MONGO_INITDB_ROOT_PASSWORD: {{ .Values.mongodb.env.MONGO_INITDB_ROOT_PASSWORD | quote }}
+  MONGO_REPORTS_DATABASE: {{ .Values.mongodb.env.MONGO_REPORTS_DATABASE | quote }}
+  MONGO_REPORTS_USERNAME: {{ .Values.mongodb.env.MONGO_REPORTS_USERNAME | quote }}
+  MONGO_REPORTS_PASSWORD: {{ .Values.mongodb.env.MONGO_REPORTS_PASSWORD | quote }}
