@@ -1,19 +1,17 @@
-# Argo 
+# Sausage-Store
+
+## ArgoCD 
 https://argocd.infra.students-projects.ru/applications/argocd/sausage-store-iezek1il?view=tree&resource=
-
-# Vault   
+- - -
+## Vault   
 http://51.250.65.100:8200/ui/vault/auth?with=token
-
-# Store
+- - -
+## Store web page
 https://s22354883.2sem.students-projects.ru/
-
-# Gitlab
+- - -
+## Gitlab
 https://cloud-services-engineer.gitlab.students-projects.ru/s22354883/terraform-ansible-argocd/-/blob/main/README.md?ref_type=heads
 
-
-
-
-# Sausage Store
 ![image](https://user-images.githubusercontent.com/9394918/121517767-69db8a80-c9f8-11eb-835a-e98ca07fd995.png)
 
 
