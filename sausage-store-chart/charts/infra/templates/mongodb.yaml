@@ -27,6 +27,12 @@ spec:
       containers:
       - name: mongodb
         image: {{ .Values.mongodb.image }}
+        securityContext:
+          allowPrivilegeEscalation: false
+          runAsNonRoot: true
+          capabilities:
+            drop:
+              - ALL
         envFrom:
           - secretRef:
               name: mongodb-secret

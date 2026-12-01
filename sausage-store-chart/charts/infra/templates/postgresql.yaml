@@ -31,6 +31,12 @@ spec:
       containers:
         - name: postgresdb
           image: {{ .Values.postgresql.image }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            runAsNonRoot: true
+            capabilities:
+              drop:
+                - ALL
           env:
             - name: PGDATA
               value: /var/lib/postgresql/data/pgdata
