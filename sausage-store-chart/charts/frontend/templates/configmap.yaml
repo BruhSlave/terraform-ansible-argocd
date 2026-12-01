@@ -6,21 +6,28 @@ metadata:
 data:
   default.conf: |
     server {
-      listen       8080;
-      server_name  _;
+        listen 8080;
+        server_name _;
 
-      location / {
-          root   /usr/share/nginx/html;
-          index  index.html;
-          try_files $uri $uri/ /index.html;
-      }
+        client_body_temp_path /tmp/client_temp;
+        proxy_temp_path       /tmp/proxy_temp;
+        fastcgi_temp_path    /tmp/fastcgi_temp;
+        uwsgi_temp_path      /tmp/uwsgi_temp;
+        scgi_temp_path       /tmp/scgi_temp;
 
-      location /api {
-          proxy_pass http://{{ .Release.Name }}-backend-service:8080;
-      }
+        location / {
+            root /usr/share/nginx/html;
+            index index.html;
+            try_files $uri $uri/ /index.html;
+        }
 
-      error_page   500 502 503 504  /50x.html;
-      location = /50x.html {
-          root   /usr/share/nginx/html;
-      }
+        location /api {
+            proxy_pass http://sausage-store-iezek1il-backend-service:8080;
+        }
+
+        error_page 500 502 503 504 /50x.html;
+
+        location = /50x.html {
+            root /usr/share/nginx/html;
+        }
     }
