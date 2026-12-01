@@ -20,6 +20,8 @@ ENV BACKEND_URL=http://backend:8080
 
 COPY nginx.tmpl /etc/nginx/conf.d/default.conf
 
+COPY nginx.conf /etc/nginx/nginx.conf
+
 COPY --from=builder /app/dist/frontend /usr/share/nginx/html/
 
 EXPOSE 80
