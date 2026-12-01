@@ -104,7 +104,7 @@ backend-report:
     type: Recreate
   env:
     port: 8080
-    db: mongodb://reports:reportspassword@mongodb:27017/sausage-store
+    db: "mongodb://reports:reportspassword@mongodb:27017/sausage-store?authSource=sausage-store"
   image: iezek1il/sausage-backend-reporter:latest
   resources:
     requests:
