@@ -8,8 +8,9 @@ metadata:
 spec:
   type: ClusterIP
   ports:
-    - port: {{ .Values.service.port }}
+    - name: http
+      port: {{ .Values.service.port }}
       protocol: TCP
-      targetPort: {{ .Values.service.port }}
+      targetPort: {{ .Values.containerPort }}
   selector:
     app: {{ .Release.Name }}-{{ .Chart.Name }}

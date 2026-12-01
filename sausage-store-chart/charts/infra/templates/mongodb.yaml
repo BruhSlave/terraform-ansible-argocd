@@ -15,9 +15,24 @@ spec:
       labels:
         app: mongodb
     spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 999
+        runAsGroup: 999
+        fsGroup: 999
+        seccompProfile:
+          type: RuntimeDefault
       containers:
       - name: mongodb
         image: mongo:7.0
+        securityContext:
+          allowPrivilegeEscalation: false
+          runAsNonRoot: true
+          runAsUser: 999
+          capabilities:
+            drop: ["ALL"]
+          seccompProfile:
+            type: RuntimeDefault
         envFrom:
           - configMapRef:
               name: mongodb-conf
@@ -26,20 +41,47 @@ spec:
         resources:
           requests:
             memory: "128Mi"
-            cpu: "50m"
+            cpu: "25m"
           limits:
             memory: "256Mi"
+            cpu: "200m"
         volumeMounts:
         - name: mongodb-data
           mountPath: /data/db
-  volumeClaimTemplates:
-  - metadata:
-      name: mongodb-data
-    spec:
-      accessModes: [ "ReadWriteOnce" ]
-      resources:
-        requests:
-          storage: 1Gi
+        # emptyDir теряется при переезде пода — создаём reports-юзера при каждом старте.
+        lifecycle:
+          postStart:
+            exec:
+              command:
+                - /bin/sh
+                - -c
+                - |
+                  for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
+                    mongosh --quiet --host 127.0.0.1 \
+                      --username "$MONGO_INITDB_ROOT_USERNAME" \
+                      --password "$MONGO_INITDB_ROOT_PASSWORD" \
+                      --authenticationDatabase admin \
+                      --eval "db.getSiblingDB('$MONGO_REPORTS_DATABASE').getUser('$MONGO_REPORTS_USERNAME')" \
+                      && break
+                    sleep 5
+                  done
+                  mongosh --quiet --host 127.0.0.1 \
+                    --username "$MONGO_INITDB_ROOT_USERNAME" \
+                    --password "$MONGO_INITDB_ROOT_PASSWORD" \
+                    --authenticationDatabase admin \
+                    --eval "
+                      db = db.getSiblingDB('$MONGO_REPORTS_DATABASE');
+                      if (!db.getUser('$MONGO_REPORTS_USERNAME')) {
+                        db.createUser({
+                          user: '$MONGO_REPORTS_USERNAME',
+                          pwd: '$MONGO_REPORTS_PASSWORD',
+                          roles: [{ role: 'readWrite', db: '$MONGO_REPORTS_DATABASE' }]
+                        });
+                      }
+                    " || true
+      volumes:
+      - name: mongodb-data
+        emptyDir: {}
 ---
 apiVersion: v1
 kind: Service
@@ -60,14 +102,30 @@ kind: Job
 metadata:
   name: mongodb-init
   annotations:
-    helm.sh/hook: "post-install"
-    helm.sh/hook-weight: "5"  # Вес, чтобы Job выполнялся после StatefulSet
+    helm.sh/hook: "post-install,post-upgrade"
+    helm.sh/hook-weight: "5"
+    helm.sh/hook-delete-policy: "before-hook-creation"
 spec:
+  backoffLimit: 10
   template:
     spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 999
+        runAsGroup: 999
+        seccompProfile:
+          type: RuntimeDefault
       containers:
       - name: mongodb-init
         image: mongo:7.0
+        securityContext:
+          allowPrivilegeEscalation: false
+          runAsNonRoot: true
+          runAsUser: 999
+          capabilities:
+            drop: ["ALL"]
+          seccompProfile:
+            type: RuntimeDefault
         envFrom:
           - configMapRef:
               name: mongodb-conf
@@ -75,19 +133,30 @@ spec:
         - /bin/sh
         - -c
         - |
-          until mongosh --host mongodb --eval "print(\"waited for connection\")"; do
-            sleep 2
+          set -eu
+          until mongosh --host mongodb \
+            --username "${MONGO_INITDB_ROOT_USERNAME}" \
+            --password "${MONGO_INITDB_ROOT_PASSWORD}" \
+            --authenticationDatabase admin \
+            --eval 'db.runCommand({ ping: 1 })'; do
+            echo "waiting for mongodb..."
+            sleep 5
           done
-          mongosh --host mongodb --username ${MONGO_INITDB_ROOT_USERNAME} --password ${MONGO_INITDB_ROOT_PASSWORD} --authenticationDatabase admin --eval "
-            db = db.getSiblingDB('${MONGO_REPORTS_DATABASE}');
-            db.createUser({
-              user: '${MONGO_REPORTS_USERNAME}',
-              pwd: '${MONGO_REPORTS_PASSWORD}',
-              roles: [{ role: 'readWrite', db: '${MONGO_REPORTS_DATABASE}' }]
-            });
-          "
+          mongosh --host mongodb \
+            --username "${MONGO_INITDB_ROOT_USERNAME}" \
+            --password "${MONGO_INITDB_ROOT_PASSWORD}" \
+            --authenticationDatabase admin \
+            --eval "
+              db = db.getSiblingDB('${MONGO_REPORTS_DATABASE}');
+              if (!db.getUser('${MONGO_REPORTS_USERNAME}')) {
+                db.createUser({
+                  user: '${MONGO_REPORTS_USERNAME}',
+                  pwd: '${MONGO_REPORTS_PASSWORD}',
+                  roles: [{ role: 'readWrite', db: '${MONGO_REPORTS_DATABASE}' }]
+                });
+              }
+            "
       restartPolicy: OnFailure
-  backoffLimit: 4
 ---
 apiVersion: v1
 kind: ConfigMap

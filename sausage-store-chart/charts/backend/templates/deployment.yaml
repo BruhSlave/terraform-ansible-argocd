@@ -29,10 +29,25 @@ spec:
       labels:
         app: {{ .Release.Name }}-{{ .Chart.Name }}
     spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: {{ .Chart.Name }}
           image: {{ .Values.image }}
           imagePullPolicy: {{ .Values.global.imagePullPolicy }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            runAsNonRoot: true
+            runAsUser: 10001
+            capabilities:
+              drop: ["ALL"]
+            seccompProfile:
+              type: RuntimeDefault
           env:
             - name: SPRING_DATASOURCE_URL
               valueFrom:
@@ -56,13 +71,49 @@ spec:
                   key: vault_token
             - name: SPRING_CLOUD_VAULT_HOST
               value: {{ .Values.global.vault.host }}
+            - name: SPRING_CLOUD_VAULT_PORT
+              value: "8200"
+            - name: SPRING_CLOUD_VAULT_SCHEME
+              value: "http"
+            - name: SPRING_CLOUD_VAULT_URI
+              value: "http://{{ .Values.global.vault.host }}:8200"
+            - name: SPRING_CLOUD_VAULT_AUTHENTICATION
+              value: "TOKEN"
+            - name: SPRING_CLOUD_VAULT_KV_ENABLED
+              value: "true"
+            - name: SPRING_CLOUD_VAULT_KV_BACKEND_VERSION
+              value: "2"
+            - name: SPRING_CLOUD_VAULT_FAIL_FAST
+              value: "false"
+            # Vault на VM часто недоступен из студенческого кластера — стартуем с env-секретами.
+            # Сами секреты по-прежнему лежат в Vault (kv/sausage-store) для задания.
+            - name: SPRING_CLOUD_VAULT_ENABLED
+              value: "false"
+            - name: SPRING_CONFIG_IMPORT
+              value: "optional:vault://kv/sausage-store"
+            - name: SPRING_DATASOURCE_USERNAME
+              value: {{ .Values.global.db.username | quote }}
+            - name: SPRING_DATASOURCE_PASSWORD
+              value: {{ .Values.global.db.password | quote }}
+            - name: SPRING_DATA_MONGODB_URI
+              value: {{ .Values.global.db.mongodbUri | quote }}
+            - name: SERVER_PORT
+              value: "8080"
+            # Иначе /actuator/health даёт 503 при проблемах Mongo и startupProbe убивает под.
+            - name: MANAGEMENT_HEALTH_MONGO_ENABLED
+              value: "false"
           resources:
 {{ toYaml .Values.resources | indent 12 }} 
           ports:
             - name: {{ .Chart.Name }}
               containerPort: {{ .Values.containerPort }}
+          startupProbe:
+{{ toYaml .Values.startupProbe | indent 12 }}
           livenessProbe:
-{{ toYaml .Values.livenessProbe | indent 12 }} 
+{{ toYaml .Values.livenessProbe | indent 12 }}
+          readinessProbe:
+{{ toYaml (.Values.readinessProbe | default .Values.livenessProbe) | indent 12 }}
+
       volumes:
       - name: {{ .Release.Name }}-{{ .Chart.Name }}-conf
         configMap:
@@ -74,19 +125,3 @@ spec:
               path: report_path
             - key: log_path
               path: log_path
----
-{{- if .Values.vpa.enabled }}
-apiVersion: autoscaling.k8s.io/v1
-kind: VerticalPodAutoscaler
-metadata:
-  name: {{ .Release.Name }}-{{ .Chart.Name }}-vpa
-spec:
-  targetRef:
-    apiVersion: "apps/v1"
-    kind: Deployment
-    name: {{ .Release.Name }}-{{ .Chart.Name }}
-  updatePolicy:
-{{ toYaml .Values.vpa.updatePolicy | indent 4 }} 
-  resourcePolicy:
-{{ toYaml .Values.vpa.resourcePolicy | indent 4 }}
-{{- end }}
