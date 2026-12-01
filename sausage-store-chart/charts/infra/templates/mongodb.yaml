@@ -48,7 +48,6 @@ spec:
         volumeMounts:
         - name: mongodb-data
           mountPath: /data/db
-        # emptyDir теряется при переезде пода — создаём reports-юзера при каждом старте.
         lifecycle:
           postStart:
             exec:
