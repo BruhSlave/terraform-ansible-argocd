@@ -24,18 +24,13 @@ spec:
     metadata:
       labels:
         app: {{ .Release.Name }}-{{ .Chart.Name }}
-        app.kubernetes.io/name: "{{ .Chart.Name }}"
-        app.kubernetes.io/instance: "{{ .Release.Name }}"
-        app.kubernetes.io/component: "{{ .Chart.Name }}"
-        app.kubernetes.io/part-of: "sausage-store"
-        env: "{{ .Values.global.environment }}"
     spec:
       containers:
         - name: {{ .Chart.Name }}
           image: {{ .Values.image }}
           imagePullPolicy: {{ .Values.global.imagePullPolicy }}
           resources:
-            {{ toYaml .Values.resources | nindent 12 }} 
+{{ toYaml .Values.resources | indent 12 }} 
           ports:
             - name: {{ .Chart.Name }}
               containerPort: {{ .Values.containerPort }}

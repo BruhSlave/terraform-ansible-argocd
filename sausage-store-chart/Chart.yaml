@@ -4,7 +4,7 @@ type: application
 name: sausage-store
 description: Sausage Store Helm Chart
 
-version: 0.1.1
+version: 1.0.2
 appVersion: "latest"
 
 dependencies:
@@ -16,4 +16,3 @@ dependencies:
     version: 0.1.0
   - name: infra
     version: 0.1.0
-
