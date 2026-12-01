@@ -2,7 +2,7 @@ global:
   imagePullPolicy: Always
   environment: production
   vault:
-    host: 89.169.128.240
+    host: 51.250.65.100
     name: vault
     vaultToken: root 
 
